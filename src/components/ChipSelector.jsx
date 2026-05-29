@@ -7,7 +7,9 @@ export default function ChipSelector({ items, selected, onSelect, multi, variant
     <div className="chips">
       {items.map((item) => {
         const active = isActive(item.id);
-        const className = `chip${variant === 'companion' ? ' companion' : ''}${active ? ' active' : ''}`;
+        // category 외의 variant(companion·duration 등)는 클래스로 붙어 CSS에서 색을 입힌다
+        const variantClass = variant && variant !== 'category' ? ` ${variant}` : '';
+        const className = `chip${variantClass}${active ? ' active' : ''}`;
 
         // 카테고리 칩은 선택 시 고유 색으로 채운다 (동행 칩은 CSS에서 일괄 처리)
         const style = variant === 'category' && active ? { background: item.color } : undefined;

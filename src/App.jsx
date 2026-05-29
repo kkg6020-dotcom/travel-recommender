@@ -2,18 +2,21 @@
 import { useState, useRef } from 'react';
 import { CATEGORIES } from './data/categories';
 import { COMPANIONS } from './data/companions';
+import { DURATIONS } from './data/durations';
 import { PLACES } from './data/places';
 import { recommend } from './utils/recommend';
 import ChipSelector from './components/ChipSelector';
 import ResultList from './components/ResultList';
 
 export default function App() {
-  // 사용자가 고른 카테고리(여러 개)와 동행(하나), 그리고 추천 결과
+  // 사용자가 고른 카테고리(여러 개)·동행(하나)·기간(하나, 선택사항)과 추천 결과
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [companion, setCompanion] = useState(null);
+  const [duration, setDuration] = useState(null); // null이면 기간 무관
   const [results, setResults] = useState(null); // null이면 아직 추천 전
   const resultsRef = useRef(null);
 
+  // 기간은 선택사항이라 추천 활성화 조건에 넣지 않는다 (카테고리·동행만 필수)
   const ready = selectedCategories.length > 0 && companion !== null;
 
   // 카테고리는 토글(있으면 빼고 없으면 더함)
@@ -28,9 +31,14 @@ export default function App() {
     setCompanion((prev) => (prev === id ? null : id));
   };
 
+  // 기간도 단일 선택(같은 걸 다시 누르면 해제 = 기간 무관)
+  const selectDuration = (id) => {
+    setDuration((prev) => (prev === id ? null : id));
+  };
+
   // 추천 버튼: 결과를 계산해 상태에 담고 결과 영역으로 부드럽게 스크롤
   const handleRecommend = () => {
-    setResults(recommend(PLACES, selectedCategories, companion));
+    setResults(recommend(PLACES, selectedCategories, companion, duration));
     setTimeout(() => {
       resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
@@ -46,7 +54,7 @@ export default function App() {
           <span className="pop pop2">떠나</span>
           <span className="pop pop3">볼까</span>?
         </h1>
-        <p>마음에 드는 키워드와 동행을 골라주세요. 딱 맞는 국내 여행지를 골라 드릴게요.</p>
+        <p>마음에 드는 키워드와 동행, 기간을 골라주세요. 딱 맞는 국내 여행지를 골라 드릴게요.</p>
       </header>
 
       <section className="section">
@@ -73,6 +81,20 @@ export default function App() {
           selected={companion}
           onSelect={selectCompanion}
           variant="companion"
+        />
+      </section>
+
+      <section className="section">
+        <div className="section-label">
+          <span className="num">3</span>
+          <span className="ko">며칠 다녀올까요?</span>
+          <span className="optional">선택사항</span>
+        </div>
+        <ChipSelector
+          items={DURATIONS}
+          selected={duration}
+          onSelect={selectDuration}
+          variant="duration"
         />
       </section>
 

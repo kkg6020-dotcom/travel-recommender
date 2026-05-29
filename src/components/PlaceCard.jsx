@@ -1,5 +1,14 @@
-// 여행지 한 곳을 카드로 그리는 컴포넌트 — 그라데이션 썸네일, 설명, 태그, 지도 링크
+// 여행지 한 곳을 카드로 그리는 컴포넌트 — 그라데이션 썸네일, 설명, 태그, 소요시간, 지도 링크
 import { CATEGORIES } from '../data/categories';
+
+// 소요시간(시간 단위 소수)을 "2시간 30분" 같은 한국어 표기로 바꾼다
+function formatHours(h) {
+  const hour = Math.floor(h);
+  const min = Math.round((h - hour) * 60);
+  if (hour === 0) return `${min}분`;
+  if (min === 0) return `${hour}시간`;
+  return `${hour}시간 ${min}분`;
+}
 
 export default function PlaceCard({ place, index }) {
   // 이 장소가 가진 카테고리들의 전체 정보(색·아이콘)를 찾아둔다
@@ -11,6 +20,10 @@ export default function PlaceCard({ place, index }) {
   const c1 = catObjs[0].color;
   const c2 = (catObjs[1] || catObjs[0]).color;
   const icon = catObjs[0].icon;
+
+  // 소요시간 라벨: 차로 가는 곳은 "🚗 대전에서 약 N", 못 가는 섬은 transport 표기
+  const travelLabel =
+    place.hours === null ? place.transport : `🚗 대전에서 약 ${formatHours(place.hours)}`;
 
   // 네이버 지도 장소명 검색 링크
   const mapUrl = `https://map.naver.com/p/search/${encodeURIComponent(place.name)}`;
@@ -29,6 +42,7 @@ export default function PlaceCard({ place, index }) {
       <div className="body">
         <div className="region">{place.region}</div>
         <h3>{place.name}</h3>
+        <div className="travel">{travelLabel}</div>
         <p>{place.desc}</p>
         <div className="tags">
           {catObjs.map((c) => (
